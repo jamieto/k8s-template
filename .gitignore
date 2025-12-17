@@ -1,0 +1,74 @@
+# ============================================
+# Generated files (from templates)
+# These should be generated at deploy time
+# ============================================
+
+# IAM policies (generated from .template)
+aws/iam-policies/agent-s3-policy.json
+aws/iam-policies/s3-broker-policy.json
+aws/iam-policies/cert-manager-policy.json
+aws/iam-policies/efs-csi-policy.json
+
+# Kubernetes configs (generated from .template)
+k8s/environments/production/certificates.yaml
+k8s/environments/production/storage.yaml
+k8s/environments/production/cluster-autoscaler.yaml
+k8s/services/broker/base/serviceaccounts.yaml
+k8s/services/broker/overlays/production/kustomization.yaml
+k8s/services/broker/overlays/production/secrets.yaml
+
+# ============================================
+# Deployment-specific files
+# ============================================
+
+# Per-deployment env files (contain secrets!)
+deployment-*.env
+deployment-output.json
+
+# ============================================
+# Environment files
+# ============================================
+*.env
+!values.env.example
+!platform-config.env.example
+
+# Platform config with real credentials
+platform-config.env
+
+# ============================================
+# Terraform (if used)
+# ============================================
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# ============================================
+# Secrets (never commit!)
+# ============================================
+*-secret.yaml
+*-secrets.yaml
+!*-secrets.yaml.template
+
+# ============================================
+# OS and IDE
+# ============================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+
+# ============================================
+# Archives
+# ============================================
+*.zip
+*.tar.gz

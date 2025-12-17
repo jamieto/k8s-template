@@ -1,0 +1,92 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: default
+
+resources:
+- ../../base
+- secrets.yaml
+
+replicas:
+- name: broker
+  count: 2  # HA in production
+
+images:
+- name: broker
+  newName: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${DEPLOYMENT_ID}/broker
+  newTag: ${BROKER_IMAGE_TAG}
+
+patches:
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: broker
+    spec:
+      template:
+        spec:
+          containers:
+          - name: broker
+            env:
+            - name: DEPLOYMENT_ID
+              value: "${DEPLOYMENT_ID}"
+            - name: BASE_DOMAIN
+              value: "${MASTER_DOMAIN}"
+            - name: BROKER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: broker-secret
+                  key: BROKER_TOKEN
+            - name: LARAVEL_APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: broker-secret
+                  key: LARAVEL_APP_KEY
+            - name: TLS_SECRET_NAME
+              value: "${TLS_SECRET_NAME}"
+            - name: S3_BUCKET
+              value: "${S3_BUCKET}"
+            - name: AWS_REGION
+              value: "${AWS_REGION}"
+            - name: AGENT_IMAGE                                                   
+              value: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${DEPLOYMENT_ID}/agent:${AGENT_IMAGE_TAG}"
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: database-secrets
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: database-secrets
+                  key: DB_PORT
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: database-secrets
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: database-secrets
+                  key: DB_PASSWORD
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: database-secrets
+                  key: DB_NAME
+            resources:
+              requests:
+                memory: "256Mi"
+                cpu: "200m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
+
+- patch: |-
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: broker
+    spec:
+      type: LoadBalancer
